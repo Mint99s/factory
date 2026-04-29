@@ -38,8 +38,10 @@ class Machine(GridEntity):
         self.processing_progress = 0.0
         self.current_input_idx = 0
         
-        if self.input_requirements:
-            self.input_buffer.set_requirements(self.input_requirements[0])
+        if self.input_requirements and self.input_requirements[0]:
+            req_list = self.input_requirements[0]
+            req_dict = {part_type: req_list.count(part_type) for part_type in req_list}
+            self.input_buffer.set_requirements(req_dict)
         
         loader = AssetLoader()
         self.image = loader.get_machine(machine_type)

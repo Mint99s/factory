@@ -269,7 +269,9 @@ class OrderPanel:
             progress_width = int((order_rect.width - 14) * progress['percentage'])
             pygame.draw.rect(surface, (100, 200, 100), (progress_bar_rect.x + 2, progress_bar_rect.y + 2, progress_width, 6))
             
-            progress_text = order_font.render(f'{progress[\"complete\"]}/{progress[\"total\"]}', True, (255, 255, 255))
+            complete = progress['complete']
+            total = progress['total']
+            progress_text = order_font.render(f'{complete}/{total}', True, (255, 255, 255))
             surface.blit(progress_text, (order_rect.x + 5, order_rect.y + 55))
             
             y_offset += 75
