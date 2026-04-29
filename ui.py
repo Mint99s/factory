@@ -6,6 +6,7 @@ from asset_loader import AssetLoader
 from machines import create_machine
 from conveyor import Conveyor
 from workers import get_worker_manager
+from font_utils import get_font, render_text
 
 class ButtonState:
     NORMAL = 'normal'
@@ -72,8 +73,11 @@ class Button:
         pygame.draw.rect(surface, color, (self.x+2, self.y+2, self.width-4, self.height-4))
         
         if self.text:
-            font = pygame.font.SysFont(None, 18)
-            text_surface = font.render(self.text, True, self.text_color)
+            font = get_font(18)
+            try:
+                text_surface = font.render(self.text, True, self.text_color)
+            except:
+                text_surface = font.render(str(self.text), True, self.text_color)
             text_x = self.x + (self.width - text_surface.get_width()) // 2
             text_y = self.y + (self.height - text_surface.get_height()) // 2
             surface.blit(text_surface, (text_x, text_y))
@@ -205,8 +209,11 @@ class Toolbar:
         tool_text = tool_names.get(self.selected_tool, '')
         
         if tool_text:
-            font = pygame.font.SysFont(None, 14)
-            text_surface = font.render(f'当前工具: {tool_text}', True, (200, 200, 200))
+            font = get_font(14)
+            try:
+                text_surface = font.render(f'当前工具: {tool_text}', True, (200, 200, 200))
+            except:
+                text_surface = font.render(f'Current: {tool_text}', True, (200, 200, 200))
             surface.blit(text_surface, (config.SCREEN_WIDTH - 250, tool_indicator_y))
 
 class PlacementPreview:
@@ -306,8 +313,11 @@ class BuildPanel:
         pygame.draw.rect(surface, (60, 60, 80), self.rect)
         pygame.draw.rect(surface, (80, 80, 100), (self.x+2, self.y+2, self.width-4, self.height-4))
         
-        title_font = pygame.font.SysFont(None, 20)
-        title_text = title_font.render('建造菜单', True, (255, 255, 255))
+        title_font = get_font(20)
+        try:
+            title_text = title_font.render('建造菜单', True, (255, 255, 255))
+        except:
+            title_text = title_font.render('Build Menu', True, (255, 255, 255))
         surface.blit(title_text, (self.x + 10, self.y + 10))
         
         for btn in self.buttons:

@@ -5,6 +5,7 @@ import config
 from game_core import Entity, get_game
 from parts import Inventory
 from asset_loader import AssetLoader
+from font_utils import get_font
 
 class OrderState:
     ACTIVE = 'active'
@@ -230,12 +231,15 @@ class OrderPanel:
         pygame.draw.rect(surface, border_color, self.rect)
         pygame.draw.rect(surface, panel_color, (self.x+2, self.y+2, self.width-4, self.height-4))
         
-        title_font = pygame.font.SysFont(None, 24)
-        title_text = title_font.render('当前订单', True, (255, 255, 255))
+        title_font = get_font(24)
+        try:
+            title_text = title_font.render('当前订单', True, (255, 255, 255))
+        except:
+            title_text = title_font.render('Current Orders', True, (255, 255, 255))
         surface.blit(title_text, (self.x + 10, self.y + 10))
         
         y_offset = 40
-        order_font = pygame.font.SysFont(None, 16)
+        order_font = get_font(16)
         
         for order in active_orders[:3]:
             if y_offset + 80 > self.height:
@@ -253,13 +257,22 @@ class OrderPanel:
             pygame.draw.rect(surface, bg_color, order_rect)
             pygame.draw.rect(surface, (50, 50, 70), (order_rect.x+2, order_rect.y+2, order_rect.width-4, order_rect.height-4))
             
-            name_text = order_font.render(order.name, True, (255, 255, 255))
+            try:
+                name_text = order_font.render(order.name, True, (255, 255, 255))
+            except:
+                name_text = order_font.render(str(order.name), True, (255, 255, 255))
             surface.blit(name_text, (order_rect.x + 5, order_rect.y + 5))
             
-            reward_text = order_font.render(f'奖励: ${order.reward}', True, (255, 200, 0))
+            try:
+                reward_text = order_font.render(f'奖励: ${order.reward}', True, (255, 200, 0))
+            except:
+                reward_text = order_font.render(f'Reward: ${order.reward}', True, (255, 200, 0))
             surface.blit(reward_text, (order_rect.x + 5, order_rect.y + 22))
             
-            time_text = order_font.render(f'剩余: {int(order.remaining_time)}s', True, (255, 255, 255))
+            try:
+                time_text = order_font.render(f'剩余: {int(order.remaining_time)}s', True, (255, 255, 255))
+            except:
+                time_text = order_font.render(f'Remaining: {int(order.remaining_time)}s', True, (255, 255, 255))
             surface.blit(time_text, (order_rect.x + 100, order_rect.y + 22))
             
             progress = order.get_progress()
@@ -277,8 +290,11 @@ class OrderPanel:
             y_offset += 75
         
         if not active_orders:
-            no_orders_font = pygame.font.SysFont(None, 18)
-            no_orders_text = no_orders_font.render('暂无订单', True, (150, 150, 150))
+            no_orders_font = get_font(18)
+            try:
+                no_orders_text = no_orders_font.render('暂无订单', True, (150, 150, 150))
+            except:
+                no_orders_text = no_orders_font.render('No Orders', True, (150, 150, 150))
             surface.blit(no_orders_text, (self.x + self.width//2 - 40, self.y + self.height//2))
     
     def toggle(self):

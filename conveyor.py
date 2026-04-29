@@ -11,6 +11,13 @@ DIRECTIONS = {
     'up': (0, -1)
 }
 
+OPPOSITE_DIRECTION = {
+    'right': 'left',
+    'left': 'right',
+    'up': 'down',
+    'down': 'up'
+}
+
 class Conveyor(GridEntity):
     def __init__(self, grid_x, grid_y, direction='right'):
         super().__init__(grid_x, grid_y)
@@ -58,27 +65,27 @@ class Conveyor(GridEntity):
         dx, dy = DIRECTIONS[self.direction]
         return self.grid_x + dx, self.grid_y + dy
     
+    def can_accept_item_from_direction(self, from_direction):
+        if len(self.items_on_belt) >= 2:
+            return False
+        return True
+    
     def can_accept_item(self, item):
         if len(self.items_on_belt) >= 2:
             return False
-        
-        next_grid_x, next_grid_y = self.get_next_position()
-        game = get_game()
-        next_entity = game.get_grid_entity(next_grid_x, next_grid_y)
-        
-        if next_entity and hasattr(next_entity, 'is_machine') and next_entity.is_machine:
-            return next_entity.can_accept_input(item)
-        
-        if next_entity and hasattr(next_entity, 'is_conveyor') and next_entity.is_conveyor:
-            return True
-        
-        return False
+        return True
     
-    def add_item(self, item):
+    def add_item(self, item, from_direction=None):
         if len(self.items_on_belt) < 2:
+            progress = 0.0
+            if from_direction and from_direction == OPPOSITE_DIRECTION.get(self.direction):
+                progress = 0.0
+            elif from_direction:
+                progress = 0.5
+            
             self.items_on_belt.append({
                 'item': item,
-                'progress': 0.0
+                'progress': progress
             })
             return True
         return False
@@ -97,12 +104,13 @@ class Conveyor(GridEntity):
                 
                 if next_entity:
                     if hasattr(next_entity, 'is_machine') and next_entity.is_machine:
-                        if next_entity.can_accept_input(item):
+                        if next_entity.can_accept_input_from_direction(item, OPPOSITE_DIRECTION.get(self.direction, 'right')):
                             next_entity.accept_input(item)
                             to_remove.append(item_data)
                     elif hasattr(next_entity, 'is_conveyor') and next_entity.is_conveyor:
-                        if next_entity.add_item(item):
-                            to_remove.append(item_data)
+                        if next_entity.can_accept_item_from_direction(OPPOSITE_DIRECTION.get(self.direction, 'right')):
+                            if next_entity.add_item(item, OPPOSITE_DIRECTION.get(self.direction, 'right')):
+                                to_remove.append(item_data)
                 
                 if item_data not in to_remove:
                     item_data['progress'] = 1.0

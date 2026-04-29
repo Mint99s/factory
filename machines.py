@@ -5,6 +5,7 @@ import config
 from game_core import GridEntity, get_game
 from asset_loader import AssetLoader
 from parts import Part, InputBuffer, OutputBuffer
+from conveyor import DIRECTIONS, OPPOSITE_DIRECTION
 
 class Machine(GridEntity):
     def __init__(self, grid_x, grid_y, machine_type):
@@ -38,7 +39,9 @@ class Machine(GridEntity):
         self.processing_progress = 0.0
         self.current_input_idx = 0
         
-        if self.input_requirements and self.input_requirements[0]:
+        self.has_input = bool(self.input_requirements and self.input_requirements[0])
+        
+        if self.has_input:
             req_list = self.input_requirements[0]
             req_dict = {part_type: req_list.count(part_type) for part_type in req_list}
             self.input_buffer.set_requirements(req_dict)
@@ -91,6 +94,27 @@ class Machine(GridEntity):
     def get_upgrade_cost(self):
         return int(self.base_price * (self.upgrade_cost_multiplier ** self.level))
     
+    def get_adjacent_entities(self):
+        game = get_game()
+        adjacent = {}
+        for direction, (dx, dy) in DIRECTIONS.items():
+            adjacent_grid_x = self.grid_x + dx
+            adjacent_grid_y = self.grid_y + dy
+            entity = game.get_grid_entity(adjacent_grid_x, adjacent_grid_y)
+            if entity:
+                adjacent[direction] = entity
+        return adjacent
+    
+    def can_accept_input_from_direction(self, part, from_direction):
+        if self.is_broken:
+            return False
+        
+        for req_list in self.input_requirements:
+            if part.part_type in req_list:
+                return True
+        
+        return False
+    
     def can_accept_input(self, part):
         if self.is_broken:
             return False
@@ -108,6 +132,49 @@ class Machine(GridEntity):
         
         self.input_buffer.add(part.part_type)
         return True
+    
+    def try_pull_inputs(self):
+        if not self.has_input:
+            return
+        
+        adjacent = self.get_adjacent_entities()
+        
+        for direction, entity in adjacent.items():
+            if hasattr(entity, 'is_conveyor') and entity.is_conveyor:
+                for item_data in entity.items_on_belt[:]:
+                    item = item_data['item']
+                    if self.can_accept_input(item):
+                        if self.accept_input(item):
+                            if item_data in entity.items_on_belt:
+                                entity.items_on_belt.remove(item_data)
+                            break
+    
+    def try_push_outputs(self):
+        if self.output_buffer.is_empty():
+            return
+        
+        adjacent = self.get_adjacent_entities()
+        
+        while not self.output_buffer.is_empty():
+            part = self.output_buffer.items[0]
+            pushed = False
+            
+            for direction, entity in adjacent.items():
+                if hasattr(entity, 'is_conveyor') and entity.is_conveyor:
+                    if entity.can_accept_item_from_direction(OPPOSITE_DIRECTION.get(direction, 'right')):
+                        if entity.add_item(part, OPPOSITE_DIRECTION.get(direction, 'right')):
+                            self.output_buffer.remove()
+                            pushed = True
+                            break
+                elif hasattr(entity, 'is_machine') and entity.is_machine:
+                    if entity.can_accept_input_from_direction(part, OPPOSITE_DIRECTION.get(direction, 'right')):
+                        if entity.accept_input(part):
+                            self.output_buffer.remove()
+                            pushed = True
+                            break
+            
+            if not pushed:
+                break
     
     def check_breakdown(self):
         if self.is_broken:
@@ -148,6 +215,8 @@ class Machine(GridEntity):
             self.update_miner(dt)
         else:
             self.update_processor(dt)
+        
+        self.try_push_outputs()
     
     def update_miner(self, dt):
         if self.output_buffer.is_full():
@@ -175,6 +244,8 @@ class Machine(GridEntity):
         if not self.processing:
             if self.output_buffer.is_full():
                 return
+            
+            self.try_pull_inputs()
             
             for i, req_list in enumerate(self.input_requirements):
                 requirements = {}

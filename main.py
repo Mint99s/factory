@@ -15,6 +15,7 @@ from workers import Worker, get_worker_manager
 from orders import OrderManager, get_order_manager, OrderPanel
 from statistics import Statistics, get_statistics, SettlementPanel, StatsPanel
 from ui import Toolbar, PlacementPreview, ToolMode
+from font_utils import get_font
 
 class FactoryGame:
     def __init__(self):
@@ -283,13 +284,19 @@ class FactoryGame:
         pygame.draw.rect(overlay, (0, 0, 0, 128), (0, 0, config.SCREEN_WIDTH, config.SCREEN_HEIGHT))
         self.screen.blit(overlay, (0, 0))
         
-        font = pygame.font.SysFont(None, 72)
-        text = font.render('游戏暂停', True, (255, 255, 255))
+        font = get_font(72)
+        try:
+            text = font.render('游戏暂停', True, (255, 255, 255))
+        except:
+            text = font.render('Game Paused', True, (255, 255, 255))
         text_rect = text.get_rect(center=(config.SCREEN_WIDTH // 2, config.SCREEN_HEIGHT // 2 - 50))
         self.screen.blit(text, text_rect)
         
-        font2 = pygame.font.SysFont(None, 28)
-        text2 = font2.render('按空格键继续', True, (200, 200, 200))
+        font2 = get_font(28)
+        try:
+            text2 = font2.render('按空格键继续', True, (200, 200, 200))
+        except:
+            text2 = font2.render('Press Space to Continue', True, (200, 200, 200))
         text_rect2 = text2.get_rect(center=(config.SCREEN_WIDTH // 2, config.SCREEN_HEIGHT // 2 + 20))
         self.screen.blit(text2, text_rect2)
     

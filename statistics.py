@@ -5,6 +5,7 @@ from game_core import get_game
 from workers import get_worker_manager
 from orders import get_order_manager
 from asset_loader import AssetLoader
+from font_utils import get_font
 
 class Statistics:
     def __init__(self):
@@ -160,15 +161,21 @@ class SettlementPanel:
         game = get_game()
         stats = get_statistics()
         
-        title_font = pygame.font.SysFont(None, 36)
-        title_text = title_font.render(f'第 {game.day} 天结算', True, (255, 200, 0))
+        title_font = get_font(36)
+        try:
+            title_text = title_font.render(f'第 {game.day} 天结算', True, (255, 200, 0))
+        except:
+            title_text = title_font.render(f'Day {game.day} Settlement', True, (255, 200, 0))
         surface.blit(title_text, (self.x + self.width//2 - title_text.get_width()//2, self.y + 20))
         
         y_offset = 80
-        header_font = pygame.font.SysFont(None, 24)
-        stat_font = pygame.font.SysFont(None, 20)
+        header_font = get_font(24)
+        stat_font = get_font(20)
         
-        header_text = header_font.render('今日统计', True, (255, 255, 255))
+        try:
+            header_text = header_font.render('今日统计', True, (255, 255, 255))
+        except:
+            header_text = header_font.render('Today Statistics', True, (255, 255, 255))
         surface.blit(header_text, (self.x + 30, y_offset))
         y_offset += 40
         
@@ -182,17 +189,26 @@ class SettlementPanel:
         ]
         
         for label, value, prefix in stat_items:
-            text = stat_font.render(f'{label}: {prefix}{value}', True, (255, 255, 255))
+            try:
+                text = stat_font.render(f'{label}: {prefix}{value}', True, (255, 255, 255))
+            except:
+                text = stat_font.render(f'{label}: {prefix}{value}', True, (255, 255, 255))
             surface.blit(text, (self.x + 40, y_offset))
             y_offset += 30
         
         profit = current_stats.get('profit', current_stats.get('money_earned', 0) - current_stats.get('money_spent', 0))
         profit_color = (100, 255, 100) if profit >= 0 else (255, 100, 100)
-        profit_text = header_font.render(f'利润: ${profit}', True, profit_color)
+        try:
+            profit_text = header_font.render(f'利润: ${profit}', True, profit_color)
+        except:
+            profit_text = header_font.render(f'Profit: ${profit}', True, profit_color)
         surface.blit(profit_text, (self.x + self.width - 200, self.y + 80))
         
         y_offset += 20
-        header2_text = header_font.render('生产统计', True, (255, 255, 255))
+        try:
+            header2_text = header_font.render('生产统计', True, (255, 255, 255))
+        except:
+            header2_text = header_font.render('Production', True, (255, 255, 255))
         surface.blit(header2_text, (self.x + 30, y_offset))
         y_offset += 40
         
@@ -202,11 +218,17 @@ class SettlementPanel:
             for part_type, count in part_items:
                 part_info = config.PART_TYPES.get(part_type, {})
                 part_name = part_info.get('name', part_type)
-                text = stat_font.render(f'{part_name}: {count} 个', True, (255, 255, 255))
+                try:
+                    text = stat_font.render(f'{part_name}: {count} 个', True, (255, 255, 255))
+                except:
+                    text = stat_font.render(f'{part_name}: {count}', True, (255, 255, 255))
                 surface.blit(text, (self.x + 40, y_offset))
                 y_offset += 25
         else:
-            no_parts_text = stat_font.render('今日无生产', True, (150, 150, 150))
+            try:
+                no_parts_text = stat_font.render('今日无生产', True, (150, 150, 150))
+            except:
+                no_parts_text = stat_font.render('No Production', True, (150, 150, 150))
             surface.blit(no_parts_text, (self.x + 40, y_offset))
             y_offset += 25
         
@@ -218,7 +240,10 @@ class SettlementPanel:
         ]
         
         for label, value, suffix in misc_stats:
-            text = stat_font.render(f'{label}: {value} {suffix}', True, (255, 255, 255))
+            try:
+                text = stat_font.render(f'{label}: {value} {suffix}', True, (255, 255, 255))
+            except:
+                text = stat_font.render(f'{label}: {value}', True, (255, 255, 255))
             surface.blit(text, (self.x + 350, y_offset - 60))
             y_offset += 25
         
@@ -226,8 +251,11 @@ class SettlementPanel:
             pygame.draw.rect(surface, (100, 100, 130), button['rect'])
             pygame.draw.rect(surface, (80, 80, 110), (button['rect'].x+2, button['rect'].y+2, button['rect'].width-4, button['rect'].height-4))
             
-            btn_font = pygame.font.SysFont(None, 20)
-            btn_text = btn_font.render(button['text'], True, (255, 255, 255))
+            btn_font = get_font(20)
+            try:
+                btn_text = btn_font.render(button['text'], True, (255, 255, 255))
+            except:
+                btn_text = btn_font.render(str(button['text']), True, (255, 255, 255))
             text_x = button['rect'].x + button['rect'].width//2 - btn_text.get_width()//2
             text_y = button['rect'].y + button['rect'].height//2 - btn_text.get_height()//2
             surface.blit(btn_text, (text_x, text_y))
@@ -255,10 +283,13 @@ class StatsPanel:
         pygame.draw.rect(surface, border_color, self.rect)
         pygame.draw.rect(surface, panel_color, (self.x+2, self.y+2, self.width-4, self.height-4))
         
-        title_font = pygame.font.SysFont(None, 24)
-        stat_font = pygame.font.SysFont(None, 18)
+        title_font = get_font(24)
+        stat_font = get_font(18)
         
-        day_text = title_font.render(f'第 {game.day} 天', True, (255, 200, 0))
+        try:
+            day_text = title_font.render(f'第 {game.day} 天', True, (255, 200, 0))
+        except:
+            day_text = title_font.render(f'Day {game.day}', True, (255, 200, 0))
         surface.blit(day_text, (self.x + 10, self.y + 10))
         
         day_progress = game.day_time / config.DAY_DURATION
@@ -267,7 +298,10 @@ class StatsPanel:
         progress_width = int((self.width - 24) * day_progress)
         pygame.draw.rect(surface, (255, 200, 50), (self.x + 12, self.y + 42, progress_width, 8))
         
-        time_text = stat_font.render(f'剩余: {int(config.DAY_DURATION - game.day_time)}s', True, (200, 200, 200))
+        try:
+            time_text = stat_font.render(f'剩余: {int(config.DAY_DURATION - game.day_time)}s', True, (200, 200, 200))
+        except:
+            time_text = stat_font.render(f'Remaining: {int(config.DAY_DURATION - game.day_time)}s', True, (200, 200, 200))
         surface.blit(time_text, (self.x + 10, self.y + 56))
         
         y_offset = 80
@@ -286,7 +320,10 @@ class StatsPanel:
         ]
         
         for label, value in stat_items:
-            text = stat_font.render(f'{label}: {value}', True, (200, 200, 200))
+            try:
+                text = stat_font.render(f'{label}: {value}', True, (200, 200, 200))
+            except:
+                text = stat_font.render(f'{label}: {value}', True, (200, 200, 200))
             surface.blit(text, (self.x + 15, self.y + y_offset))
             y_offset += 25
         
@@ -295,12 +332,18 @@ class StatsPanel:
             worker_count = worker_manager.get_worker_count()
             total_repairs = worker_manager.get_total_repairs()
             
-            worker_text = stat_font.render(f'工人: {worker_count}', True, (200, 200, 200))
+            try:
+                worker_text = stat_font.render(f'工人: {worker_count}', True, (200, 200, 200))
+            except:
+                worker_text = stat_font.render(f'Workers: {worker_count}', True, (200, 200, 200))
             surface.blit(worker_text, (self.x + 15, self.y + y_offset))
             
             if total_repairs > 0:
                 y_offset += 25
-                repair_text = stat_font.render(f'维修: {total_repairs}', True, (255, 200, 100))
+                try:
+                    repair_text = stat_font.render(f'维修: {total_repairs}', True, (255, 200, 100))
+                except:
+                    repair_text = stat_font.render(f'Repairs: {total_repairs}', True, (255, 200, 100))
                 surface.blit(repair_text, (self.x + 15, self.y + y_offset))
     
     def toggle(self):
